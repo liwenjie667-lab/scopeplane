@@ -1,0 +1,9 @@
+# Example scope file. Replace every entry with assets you are authorized to test.
+allow:
+  - "example.com"
+  - "*.example.com"
+  - "192.0.2.10"
+  - "192.0.2.0/24"
+deny:
+  - "admin.example.com"
+  - "169.254.169.254"

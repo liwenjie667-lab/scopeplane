@@ -1,0 +1,76 @@
+site_name: ScopePlane
+site_description: AI-native, scope-aware autonomous penetration-testing agent for authorized security research and SRC workflows.
+site_url: https://liwenjie667-lab.github.io/scopeplane/
+repo_url: https://github.com/liwenjie667-lab/scopeplane
+repo_name: liwenjie667-lab/scopeplane
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 liwenjie667-lab
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - content.code.copy
+    - content.tabs.link
+    - search.highlight
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Quickstart: quickstart.md
+  - Architecture: architecture.md
+  - Configuration: configuration.md
+  - Built-in Tools: tools.md
+  - Scope & Policy: scope-and-policy.md
+  - CLI Reference: cli-reference.md
+  - Development: development.md
+  - Roadmap: roadmap.md
+  - FAQ: faq.md
+  - 简体中文:
+      - 总览: zh-CN/index.md
+      - 快速开始: zh-CN/quickstart.md
+      - 架构: zh-CN/architecture.md
+      - 配置: zh-CN/configuration.md
+      - 内置工具: zh-CN/tools.md
+      - 范围与策略: zh-CN/scope-and-policy.md
+      - CLI 参考: zh-CN/cli-reference.md
+      - FAQ: zh-CN/faq.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search

@@ -1,0 +1,242 @@
+# Configuration
+
+ScopePlane is configured with a YAML file (default `scopeplane.yaml`) and a scope file (default `scope.yaml`). Generate starters with `scopeplane init`.
+
+## Loading and validation
+
+- `load_settings(path)` parses YAML and validates it with Pydantic models that use `extra="forbid"`. Unknown keys are rejected with `ConfigError`.
+- `provider.api_key_env` is an **environment variable name**, not the key itself. The key is read at call time.
+- Scope resolution order (`resolve_scope`):
+  1. `--scope PATH` CLI option (or `scope_path` argument).
+  2. Inline `scope.allow` / `scope.deny` in the config file (used if either list is non-empty).
+  3. `engagement.scope_file` path, resolved relative to the config file's directory.
+  4. Otherwise a `ConfigError` is raised ("No scope configured").
+- `.env` files are not loaded automatically. Export environment variables in your shell or use your process manager.
+
+## Top-level structure
+
+```yaml
+engagement: {}
+provider: {}
+agent: {}
+approvals: {}
+tools: {}
+storage: {}
+report: {}
+scope: {}
+```
+
+## `engagement`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `name` | string | `"default"` | Engagement identifier stored in session state and reports. |
+| `goal` | string | `"Perform a scoped, evidence-driven security assessment."` | Goal passed to the planner. Override per run with `--goal`. |
+| `scope_file` | string or null | `null` | Path to a scope YAML file (relative to the config file). |
+
+## `provider`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `type` | string | `"openai"` | `openai` (aliases: `openai-compatible`, `deepseek`, `ollama`, `local`) or `mock`. |
+| `model` | string | `"gpt-4o-mini"` | Model name passed to the endpoint. |
+| `base_url` | string | `"https://api.openai.com/v1"` | OpenAI-compatible base URL. If it ends with `/chat/completions`, it is used as-is; otherwise `/chat/completions` is appended. |
+| `api_key_env` | string | `"OPENAI_API_KEY"` | Environment variable containing the API key. Empty string skips the key (local endpoints). |
+| `temperature` | float (0–2) | `0.1` | Sampling temperature. |
+| `max_tokens` | int (≥64) | `1600` | Maximum completion tokens. |
+| `timeout_seconds` | float (>0) | `60.0` | HTTP timeout per request. |
+| `json_mode` | bool | `true` | Send `response_format: {"type": "json_object"}`. Disable for local servers that reject it. |
+| `max_retries` | int (0–10) | `2` | Retries for network errors and HTTP 408/409/425/429/500/502/503/504. |
+
+### Provider profiles
+
+=== "OpenAI"
+
+    ```yaml
+    provider:
+      type: "openai"
+      model: "gpt-4o-mini"
+      base_url: "https://api.openai.com/v1"
+      api_key_env: "OPENAI_API_KEY"
+      json_mode: true
+    ```
+
+=== "DeepSeek"
+
+    ```yaml
+    provider:
+      type: "openai"
+      model: "deepseek-chat"
+      base_url: "https://api.deepseek.com/v1"
+      api_key_env: "DEEPSEEK_API_KEY"
+      json_mode: true
+    ```
+
+=== "Ollama (local)"
+
+    ```yaml
+    provider:
+      type: "openai"
+      model: "qwen2.5:14b-instruct"
+      base_url: "http://127.0.0.1:11434/v1"
+      api_key_env: ""
+      timeout_seconds: 120
+      json_mode: false
+      max_retries: 1
+    ```
+
+=== "OpenAI-compatible gateway"
+
+    ```yaml
+    provider:
+      type: "openai"
+      model: "your-model-name"
+      base_url: "https://gateway.internal/v1"
+      api_key_env: "GATEWAY_API_KEY"
+      json_mode: true
+    ```
+
+=== "Mock (offline tests / demo)"
+
+    ```yaml
+    provider:
+      type: "mock"
+      model: "mock-planner"
+    ```
+
+    The CLI uses the mock provider without a script (it finishes immediately) except for `scopeplane demo`, which uses a built-in scripted plan.
+
+### Request format
+
+ScopePlane sends a standard chat completion request:
+
+```json
+{
+  "model": "gpt-4o-mini",
+  "messages": [
+    {"role": "system", "content": "..."},
+    {"role": "user", "content": "..."}
+  ],
+  "temperature": 0.1,
+  "max_tokens": 1600,
+  "response_format": {"type": "json_object"}
+}
+```
+
+It expects `choices[0].message.content` to contain the JSON action (string or list of text parts). Usage tokens are recorded from `usage.prompt_tokens` / `usage.completion_tokens` when present.
+
+## `agent`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `max_steps` | int (1–500) | `24` | Planner action budget. Override with `--max-steps`. |
+| `max_runtime_seconds` | int (≥1) | `3600` | Wall-clock budget per `run` or `resume` invocation. |
+| `dry_run` | bool | `false` | When true, validate and record commands without executing them. `--dry-run` forces true. |
+| `history_limit` | int (1–200) | `16` | Number of recent transcript entries included in each planning prompt. |
+| `observation_limit` | int (200–100000) | `6000` | Truncation length for each observation embedded in the prompt. |
+
+The starter template generated by `scopeplane init` sets `dry_run: true` so the first run is safe to review.
+
+## `approvals`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `required_for` | list of strings | `["intrusive", "exploit"]` | Tool categories that require human approval outside dry-run. Valid categories: `passive`, `active`, `intrusive`, `exploit`. |
+| `auto_approve` | bool | `false` | Skip approval prompts for all runs. `--yes` forces true for one run. |
+
+Approval is skipped automatically in dry-run mode because no command executes; transcript entries still include `approval_required` metadata.
+
+## `tools`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `enabled` | list of strings | `["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]` | Tools exposed to the planner. Other names are rejected with status `denied`. |
+| `command_timeout_seconds` | int (≥1) | `300` | `subprocess.run` timeout per command. |
+| `max_output_chars` | int (≥500) | `20000` | Maximum characters of stdout/stderr saved per evidence file and included in observations. |
+| `default_wordlist` | string or null | `null` | Wordlist used when an `ffuf` action omits `wordlist`. |
+
+## `storage`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `runs_dir` | string | `"runs"` | Directory for session folders. Relative paths resolve from the process working directory. |
+
+## `report`
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | string | `"ScopePlane Security Assessment Report"` | Heading used in `report.md` and the JSON report. |
+| `include_scope_table` | bool | `true` | Include the scope allow/deny table in Markdown reports. |
+| `include_raw_evidence` | bool | `false` | Reserved for future report expansion; raw evidence is always stored in `evidence/`. |
+
+## `scope` (inline)
+
+| Field | Type | Default | Description |
+| --- | --- | --- | --- |
+| `allow` | list of strings | `[]` | Allowed domains, wildcard subdomains, IPs, or CIDRs. Empty means deny all. |
+| `deny` | list of strings | `[]` | Explicitly denied entries; takes precedence over allow. |
+
+Inline scope is used only when `allow` or `deny` is non-empty and no `--scope` file is passed. See [Scope & Policy](scope-and-policy.md) for matching semantics.
+
+## Scope file format
+
+```yaml
+allow:
+  - "example.com"
+  - "*.example.com"
+  - "192.0.2.10"
+  - "192.0.2.0/24"
+deny:
+  - "admin.example.com"
+  - "169.254.169.254"
+```
+
+`allow` and `deny` must be lists of strings; other roots or value types raise `ConfigError`.
+
+## Full example
+
+```yaml
+engagement:
+  name: "acme-src-2026"
+  goal: "Recon the external web surface of the authorized SRC scope."
+  scope_file: "scope.yaml"
+
+provider:
+  type: "openai"
+  model: "deepseek-chat"
+  base_url: "https://api.deepseek.com/v1"
+  api_key_env: "DEEPSEEK_API_KEY"
+  temperature: 0.1
+  max_tokens: 1600
+  timeout_seconds: 60
+  json_mode: true
+  max_retries: 2
+
+agent:
+  max_steps: 24
+  max_runtime_seconds: 3600
+  dry_run: true
+  history_limit: 16
+  observation_limit: 6000
+
+approvals:
+  required_for: ["intrusive", "exploit"]
+  auto_approve: false
+
+tools:
+  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  command_timeout_seconds: 300
+  max_output_chars: 20000
+  default_wordlist: "wordlists/common.txt"
+
+storage:
+  runs_dir: "runs"
+
+report:
+  title: "ACME SRC External Assessment"
+  include_scope_table: true
+```
+
+## Configuration snapshot
+
+When a session is created, the full `Settings` object is written to `runs/<session-id>/settings.json`. API keys are not part of the settings object, so they are never written. `scopeplane resume` and `scopeplane report` use this snapshot; they do not need the original YAML file.

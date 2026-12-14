@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security policy
+    url: https://github.com/liwenjie667-lab/scopeplane/security/policy
+    about: Report security issues in ScopePlane privately.
+  - name: Documentation
+    url: https://liwenjie667-lab.github.io/scopeplane/
+    about: Read the quickstart, configuration, and architecture guides.

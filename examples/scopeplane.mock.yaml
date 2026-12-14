@@ -1,0 +1,30 @@
+engagement:
+  name: "offline-mock-engagement"
+  goal: "Offline smoke test of the planning loop and report generator."
+  scope_file: "scope.yaml"
+
+provider:
+  type: "mock"
+  model: "mock-planner"
+
+agent:
+  max_steps: 6
+  dry_run: true
+  history_limit: 16
+  observation_limit: 6000
+
+approvals:
+  required_for: ["intrusive", "exploit"]
+  auto_approve: false
+
+tools:
+  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  command_timeout_seconds: 300
+  max_output_chars: 20000
+
+storage:
+  runs_dir: "runs"
+
+report:
+  title: "ScopePlane Security Assessment Report"
+  include_scope_table: true

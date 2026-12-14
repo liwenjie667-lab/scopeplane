@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scopeplane"
+version = "0.1.0"
+description = "AI-native, scope-aware autonomous penetration-testing agent with evidence-first reporting."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "liwenjie667-lab", email = "liwenjie667@gmail.com" }]
+keywords = ["ai", "llm", "agent", "security", "penetration-testing", "bug-bounty", "src", "recon"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+]
+dependencies = [
+  "pydantic>=2.6,<3",
+  "PyYAML>=6.0",
+  "httpx>=0.27,<1",
+  "typer>=0.12,<1",
+  "rich>=13.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-cov>=5.0",
+  "ruff>=0.6",
+  "mypy>=1.10",
+  "types-PyYAML",
+  "mkdocs>=1.5",
+  "mkdocs-material>=9.5",
+  "build>=1.2",
+]
+
+[project.scripts]
+scopeplane = "scopeplane.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/liwenjie667-lab/scopeplane"
+Documentation = "https://liwenjie667-lab.github.io/scopeplane/"
+Repository = "https://github.com/liwenjie667-lab/scopeplane"
+Issues = "https://github.com/liwenjie667-lab/scopeplane/issues"
+Changelog = "https://github.com/liwenjie667-lab/scopeplane/blob/main/CHANGELOG.md"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+"src/scopeplane/cli.py" = ["B008"]
+
+[tool.mypy]
+python_version = "3.10"
+mypy_path = "src"
+check_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+ignore_missing_imports = true

@@ -1,0 +1,40 @@
+engagement:
+  name: "example-ollama-engagement"
+  goal: "Map the external attack surface and identify low-risk issues for manual verification."
+  scope_file: "scope.yaml"
+
+provider:
+  # Any OpenAI-compatible local server works (Ollama, vLLM, LM Studio, ...).
+  type: "openai"
+  model: "qwen2.5:14b-instruct"
+  base_url: "http://127.0.0.1:11434/v1"
+  api_key_env: ""
+  temperature: 0.1
+  max_tokens: 1600
+  timeout_seconds: 120
+  json_mode: false
+  max_retries: 1
+
+agent:
+  max_steps: 24
+  max_runtime_seconds: 3600
+  dry_run: true
+  history_limit: 16
+  observation_limit: 6000
+
+approvals:
+  required_for: ["intrusive", "exploit"]
+  auto_approve: false
+
+tools:
+  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  command_timeout_seconds: 300
+  max_output_chars: 20000
+  default_wordlist: null
+
+storage:
+  runs_dir: "runs"
+
+report:
+  title: "ScopePlane Security Assessment Report"
+  include_scope_table: true

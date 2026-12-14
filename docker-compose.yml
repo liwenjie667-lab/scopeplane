@@ -1,0 +1,13 @@
+services:
+  scopeplane:
+    build: .
+    image: scopeplane:local
+    working_dir: /workspace
+    volumes:
+      - ./:/workspace
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      # DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    # Override the command for one-off runs, for example:
+    #   docker compose run --rm scopeplane run --config scopeplane.yaml --dry-run
+    command: ["--help"]
