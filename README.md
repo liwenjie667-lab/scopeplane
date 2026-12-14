@@ -1,0 +1,3 @@
+# ScopePlane
+
+Initializing repository...
