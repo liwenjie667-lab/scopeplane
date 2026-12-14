@@ -72,3 +72,11 @@ scopeplane demo --runs-dir runs
 ## 项目状态
 
 ScopePlane 当前版本为 **v0.1.0**（初始基础版本），采用 MIT 许可证。欢迎参与贡献，详见[快速开始](quickstart.md)与仓库根目录的 `CONTRIBUTING.md`。
+
+## 联系方式
+
+- GitHub：[liwenjie667-lab](https://github.com/liwenjie667-lab)
+- 邮箱：liwenjie667@gmail.com
+- 飞机（Telegram）：[@liwenjie667](https://t.me/liwenjie667)
+- 推特（X）：[@liwenjiem](https://x.com/liwenjiem)
+- 抖音：[抖音主页](https://www.douyin.com/user/self?from_tab_name=main&showSubTab=video&showTab=post)

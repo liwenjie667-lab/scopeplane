@@ -277,3 +277,7 @@ ScopePlane 仅用于授权安全测试。AI 生成的计划与发现可能存在
 - 维护者：liwenjie667-lab
 - GitHub Issues：https://github.com/liwenjie667-lab/scopeplane/issues
 - 邮箱：liwenjie667@gmail.com
+- 飞机（Telegram）：[@liwenjie667](https://t.me/liwenjie667)
+- 推特（X）：[@liwenjiem](https://x.com/liwenjiem)
+- 抖音：[抖音主页](https://www.douyin.com/user/self?from_tab_name=main&showSubTab=video&showTab=post)
+- GitHub 主页：https://github.com/liwenjie667-lab

@@ -277,3 +277,7 @@ ScopePlane is intended for authorized security testing only. AI-generated plans 
 - Maintainer: liwenjie667-lab
 - GitHub Issues: https://github.com/liwenjie667-lab/scopeplane/issues
 - Email: liwenjie667@gmail.com
+- Telegram: [@liwenjie667](https://t.me/liwenjie667)
+- X / Twitter: [@liwenjiem](https://x.com/liwenjiem)
+- Douyin (抖音): [抖音主页](https://www.douyin.com/user/self?from_tab_name=main&showSubTab=video&showTab=post)
+- GitHub Profile: https://github.com/liwenjie667-lab

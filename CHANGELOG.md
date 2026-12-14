@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Added maintainer contact channels (Telegram, X/Twitter, Douyin) to README, documentation index, and package metadata.
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

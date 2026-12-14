@@ -54,6 +54,9 @@ Documentation = "https://liwenjie667-lab.github.io/scopeplane/"
 Repository = "https://github.com/liwenjie667-lab/scopeplane"
 Issues = "https://github.com/liwenjie667-lab/scopeplane/issues"
 Changelog = "https://github.com/liwenjie667-lab/scopeplane/blob/main/CHANGELOG.md"
+Telegram = "https://t.me/liwenjie667"
+Twitter = "https://x.com/liwenjiem"
+Douyin = "https://www.douyin.com/user/self?from_tab_name=main&showSubTab=video&showTab=post"
 
 [tool.setuptools.packages.find]
 where = ["src"]

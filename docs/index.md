@@ -74,3 +74,11 @@ The offline demo needs no API key and no security tool binaries. For real sessio
 ## Project status
 
 ScopePlane is at **v0.1.0** (initial foundation release). The project is MIT licensed. Contributions are welcome — see [Development](development.md).
+
+## Contact
+
+- GitHub: [@liwenjie667-lab](https://github.com/liwenjie667-lab)
+- Email: liwenjie667@gmail.com
+- Telegram: [@liwenjie667](https://t.me/liwenjie667)
+- X / Twitter: [@liwenjiem](https://x.com/liwenjiem)
+- Douyin (抖音): [抖音主页](https://www.douyin.com/user/self?from_tab_name=main&showSubTab=video&showTab=post)
