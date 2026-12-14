@@ -62,6 +62,21 @@ scopeplane tools list [--config PATH]
 
 列包括：Tool、Category、Binary、Installed、Enabled、Description。未指定 `--config` 时，Enabled 列使用默认配置。
 
+## `scopeplane sessions list`
+
+按更新时间倒序列出已保存的会话。
+
+```bash
+scopeplane sessions list [--runs-dir runs] [--json]
+```
+
+| 参数 | 默认值 | 说明 |
+| --- | --- | --- |
+| `--runs-dir` | `runs` | 会话子目录所在根目录。 |
+| `--json` | false | 输出 JSON 数组而非表格。 |
+
+列包括：Session、Name、Status、Steps、Findings、Dry run、Updated。无法读取的会话目录会被跳过。
+
 ## `scopeplane validate-scope`
 
 用范围文件校验单个目标。
@@ -85,7 +100,7 @@ scopeplane validate-scope https://admin.example.com --scope scope.yaml
 # DENY https://admin.example.com — target matches deny rule 'admin.example.com'
 ```
 
-退出码：允许为 `0`，拒绝为 `1`，范围文件错误为 `1`。
+退出码：允许为 `0`，拒绝为 `1`，范围文件错误为 `1`。格式错误的范围规则（例如 `*.` 这类无效通配符、无效 CIDR 或含空白的规则）会在加载时被拒绝并给出明确报错。
 
 ## `scopeplane run`
 

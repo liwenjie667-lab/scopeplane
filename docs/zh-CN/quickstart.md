@@ -6,7 +6,7 @@
 
 - Python **3.10+**（推荐 3.11 / 3.12）
 - 一个 OpenAI 兼容的 LLM 接口与 API Key（OpenAI、DeepSeek、网关，或本地 Ollama / vLLM）
-- 真实执行（非 dry-run）时：已启用的安全工具二进制（`subfinder`、`httpx`、`nmap`、`nuclei`、`ffuf`、`sqlmap`）需在 `PATH` 中
+- 真实执行（非 dry-run）时：已启用的安全工具二进制（`subfinder`、`dnsx`、`httpx`、`nmap`、`nuclei`、`katana`、`ffuf`、`sqlmap`）需在 `PATH` 中
 
 `scopeplane demo` 不需要 API Key 与上述二进制。
 
@@ -174,10 +174,12 @@ Execute this action? [y/N]:
 ScopePlane 不内置第三方扫描器。请安装需要启用的二进制并确保在 `PATH` 中：
 
 ```bash
-# Go 工具（subfinder、httpx、nuclei、ffuf）
+# Go 工具（subfinder、dnsx、httpx、nuclei、katana、ffuf）
 go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest
 go install github.com/projectdiscovery/httpx/cmd/httpx@latest
 go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+go install github.com/projectdiscovery/katana/cmd/katana@latest
 go install github.com/ffuf/ffuf/v2@latest
 
 # 发行版软件包（名称随发行版不同）

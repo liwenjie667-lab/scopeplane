@@ -1,4 +1,4 @@
-from scopeplane.scope import Scope, extract_host
+from scopeplane.scope import Scope, extract_host, find_rule_problems
 
 
 def test_extract_host_handles_urls_and_bare_hosts() -> None:
@@ -60,3 +60,33 @@ def test_url_rules_are_normalised() -> None:
     assert scope.allow == ["app.example.com"]
     assert scope.allows("https://app.example.com/other")
     assert not scope.allows("https://api.example.com")
+
+
+def test_find_rule_problems_accepts_valid_rules() -> None:
+    assert (
+        find_rule_problems(
+            [
+                "example.com",
+                "*.example.com",
+                "192.0.2.10",
+                "192.0.2.0/24",
+                "https://app.example.com/login",
+            ],
+            ["admin.example.com"],
+        )
+        == []
+    )
+
+
+def test_find_rule_problems_flags_malformed_rules() -> None:
+    problems = find_rule_problems(
+        allow=["*.", "bad rule", "http://", "-x.example.com"],
+        deny=["*"],
+    )
+    assert len(problems) == 5
+    joined = "\n".join(problems)
+    assert "wildcard must use a valid domain suffix" in joined
+    assert "not a valid domain" in joined
+    assert "must not start with '-'" in joined
+    assert problems[-1].startswith("deny[0]")
+    assert "wildcards are only supported as '*.example.com'" in joined

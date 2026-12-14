@@ -15,9 +15,11 @@ Commands are executed with `subprocess.run(command, capture_output=True, text=Tr
 | Tool | Category | Binary | Parser | Approval by default |
 | --- | --- | --- | --- | --- |
 | `subfinder` | passive | `subfinder` | line list | no |
+| `dnsx` | passive | `dnsx` | JSONL | no |
 | `httpx` | active | `httpx` | JSONL | no |
 | `nmap` | active | `nmap` | Nmap XML | no |
 | `nuclei` | active | `nuclei` | JSONL | no |
+| `katana` | active | `katana` | JSONL | no |
 | `ffuf` | active | `ffuf` | line list | no |
 | `sqlmap` | exploit | `sqlmap` | line list | **yes** |
 
@@ -42,6 +44,23 @@ subfinder -d <domain> -silent
 ```
 
 Scope target: `domain`. Parser: non-empty output lines.
+
+## `dnsx`
+
+DNS record resolution with dnsx JSONL output.
+
+| Argument | Type | Required | Default | Validation |
+| --- | --- | --- | --- | --- |
+| `domain` | string | yes | — | Valid hostname/IP; no whitespace; cannot start with `-`. |
+| `record_types` | string | no | `a,aaaa,cname` | Comma-separated subset of `a,aaaa,cname,mx,ns,txt,soa,srv,ptr`; normalized to lowercase. |
+
+Generated command:
+
+```text
+dnsx -d <domain> -silent -json [-<record_type> ...]
+```
+
+Scope target: `domain`. Parser: JSONL objects.
 
 ## `httpx`
 
@@ -115,6 +134,24 @@ Scope target: `target`. Parser: JSONL objects.
 
 !!! note
     `nuclei` is an `active` tool. Depending on your rules of engagement, move `active` into `approvals.required_for` or run with `--dry-run` first.
+
+## `katana`
+
+Web crawling and endpoint discovery with Katana JSONL output.
+
+| Argument | Type | Required | Default | Validation |
+| --- | --- | --- | --- | --- |
+| `url` | string | yes | — | `http://` or `https://` URL; valid host; no whitespace/control characters. |
+| `depth` | int | no | `2` | 1–5. Adds `-d <depth>`. |
+| `js_crawl` | bool | no | `false` | Adds `-jc`. |
+
+Generated command:
+
+```text
+katana -u <url> -silent -jsonl -d <depth> [-jc]
+```
+
+Scope target: `url`. Parser: JSONL objects.
 
 ## `ffuf`
 

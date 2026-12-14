@@ -180,6 +180,49 @@ class SubfinderTool(BaseTool):
         return ["subfinder", "-d", args.domain, "-silent"]
 
 
+_DNS_RECORD_TYPES = {"a", "aaaa", "cname", "mx", "ns", "txt", "soa", "srv", "ptr"}
+
+
+class DnsxArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    domain: str = Field(min_length=1, max_length=253)
+    record_types: str = "a,aaaa,cname"
+
+    @field_validator("domain")
+    @classmethod
+    def _check_domain(cls, value: str) -> str:
+        return _clean_host(value)
+
+    @field_validator("record_types")
+    @classmethod
+    def _check_record_types(cls, value: str) -> str:
+        parts = [part.strip().lower() for part in value.split(",") if part.strip()]
+        if not parts or any(part not in _DNS_RECORD_TYPES for part in parts):
+            supported = "/".join(sorted(_DNS_RECORD_TYPES))
+            raise ValueError(f"record_types must be a comma-separated subset of {supported}")
+        return ",".join(dict.fromkeys(parts))
+
+
+class DnsxTool(BaseTool):
+    name = "dnsx"
+    description = "DNS record resolution with dnsx (A/AAAA/CNAME and more)."
+    binary = "dnsx"
+    category = ToolCategory.passive
+    args_model = DnsxArgs
+
+    def targets(self, args: DnsxArgs) -> list[str]:
+        return [args.domain]
+
+    def build_command(self, args: DnsxArgs) -> list[str]:
+        command = ["dnsx", "-d", args.domain, "-silent", "-json"]
+        command.extend(f"-{record_type}" for record_type in args.record_types.split(","))
+        return command
+
+    def parse(self, stdout: str) -> Any:
+        return parse_json_lines(stdout)
+
+
 class HttpxArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -321,6 +364,39 @@ class NucleiTool(BaseTool):
         return parse_json_lines(stdout)
 
 
+class KatanaArgs(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    url: str = Field(min_length=8, max_length=2048)
+    depth: int = Field(default=2, ge=1, le=5)
+    js_crawl: bool = False
+
+    @field_validator("url")
+    @classmethod
+    def _check_url(cls, value: str) -> str:
+        return _clean_url(value)
+
+
+class KatanaTool(BaseTool):
+    name = "katana"
+    description = "Web crawling and endpoint discovery with Katana JSONL output."
+    binary = "katana"
+    category = ToolCategory.active
+    args_model = KatanaArgs
+
+    def targets(self, args: KatanaArgs) -> list[str]:
+        return [args.url]
+
+    def build_command(self, args: KatanaArgs) -> list[str]:
+        command = ["katana", "-u", args.url, "-silent", "-jsonl", "-d", str(args.depth)]
+        if args.js_crawl:
+            command.append("-jc")
+        return command
+
+    def parse(self, stdout: str) -> Any:
+        return parse_json_lines(stdout)
+
+
 class FfufArgs(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -441,9 +517,11 @@ def build_default_registry() -> ToolRegistry:
     return ToolRegistry(
         [
             SubfinderTool(),
+            DnsxTool(),
             HttpxTool(),
             NmapTool(),
             NucleiTool(),
+            KatanaTool(),
             FfufTool(),
             SqlmapTool(),
         ]

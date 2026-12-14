@@ -3,10 +3,16 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 from collections.abc import Iterable
 from urllib.parse import urlsplit
 
 from .models import ScopeDecision
+
+_HOST_RE = re.compile(
+    r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+    r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$"
+)
 
 
 def extract_host(target: str) -> str | None:
@@ -49,6 +55,53 @@ def _match_rule(rule: str, host: str) -> bool:
             return False
         return address in network
     return host == rule
+
+
+def _rule_problem(rule: str) -> str | None:
+    raw = rule.strip()
+    if not raw:
+        return "rule is empty"
+    if raw.startswith("-"):
+        return "rule must not start with '-'"
+    if raw.startswith("*."):
+        suffix = _normalise_rule(raw[2:])
+        if not suffix or "*" in suffix or not _HOST_RE.fullmatch(suffix):
+            return "wildcard must use a valid domain suffix like '*.example.com'"
+        return None
+    if "*" in raw:
+        return "wildcards are only supported as '*.example.com'"
+    normalized = _normalise_rule(raw)
+    if "/" in normalized:
+        try:
+            ipaddress.ip_network(normalized, strict=False)
+        except ValueError:
+            return "rule is not a valid IP or CIDR range"
+        return None
+    try:
+        ipaddress.ip_address(normalized)
+        return None
+    except ValueError:
+        pass
+    if not _HOST_RE.fullmatch(normalized):
+        return "rule is not a valid domain, IP or CIDR range"
+    return None
+
+
+def find_rule_problems(allow: Iterable[str], deny: Iterable[str] = ()) -> list[str]:
+    """Return human-readable problems for malformed allow/deny rules.
+
+    Empty rules are ignored by :class:`Scope`, so they are not reported here.
+    """
+
+    problems: list[str] = []
+    for label, rules in (("allow", allow), ("deny", deny)):
+        for index, rule in enumerate(rules):
+            if not isinstance(rule, str) or not rule.strip():
+                continue
+            problem = _rule_problem(rule)
+            if problem is not None:
+                problems.append(f"{label}[{index}] {rule!r}: {problem}")
+    return problems
 
 
 class Scope:

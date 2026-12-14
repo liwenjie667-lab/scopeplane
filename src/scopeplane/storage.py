@@ -70,6 +70,22 @@ class SessionStore:
             raise StorageError(f"Session not found: {session_id}")
         return SessionState.model_validate_json(path.read_text(encoding="utf-8"))
 
+    def list_sessions(self) -> list[SessionState]:
+        """Return every readable session state, newest-first by update time."""
+
+        if not self.root.exists():
+            return []
+        states: list[SessionState] = []
+        for child in self.root.iterdir():
+            if not child.is_dir():
+                continue
+            try:
+                states.append(self.load_state(child.name))
+            except (StorageError, ValueError):
+                continue
+        states.sort(key=lambda state: state.updated_at, reverse=True)
+        return states
+
     def save_settings(self, session_id: str, settings: Settings) -> None:
         directory = self.session_dir(session_id)
         directory.mkdir(parents=True, exist_ok=True)

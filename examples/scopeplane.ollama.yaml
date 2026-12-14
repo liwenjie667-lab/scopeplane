@@ -27,7 +27,7 @@ approvals:
   auto_approve: false
 
 tools:
-  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  enabled: ["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]
   command_timeout_seconds: 300
   max_output_chars: 20000
   default_wordlist: null

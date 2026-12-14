@@ -18,8 +18,10 @@ This page describes the planned direction of ScopePlane. Priorities may change b
 
 ## v0.2.0 — Tool breadth and operator experience
 
-- [ ] Additional adapters: `dnsx`, `katana`, `whatweb`, `naabu`, `testssl` (each with strict schemas and parsers)
-- [ ] Session listing and comparison (`scopeplane sessions list`, report diffs)
+- [x] `dnsx` and `katana` adapters (strict schemas and JSONL parsers)
+- [ ] Additional adapters: `whatweb`, `naabu`, `testssl` (each with strict schemas and parsers)
+- [x] Session listing (`scopeplane sessions list`)
+- [ ] Session comparison and report diffs
 - [ ] Rich HTML report template and SARIF export
 - [ ] Dedicated policy section for per-tool approval and limits
 - [ ] Wordlist path validation and bundled small wordlists

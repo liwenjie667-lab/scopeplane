@@ -15,9 +15,11 @@ ScopePlane 的工具是对外部二进制的适配器。每个适配器包含：
 | 工具 | 类别 | 二进制 | 解析器 | 默认审批 |
 | --- | --- | --- | --- | --- |
 | `subfinder` | passive | `subfinder` | 行列表 | 否 |
+| `dnsx` | passive | `dnsx` | JSONL | 否 |
 | `httpx` | active | `httpx` | JSONL | 否 |
 | `nmap` | active | `nmap` | Nmap XML | 否 |
 | `nuclei` | active | `nuclei` | JSONL | 否 |
+| `katana` | active | `katana` | JSONL | 否 |
 | `ffuf` | active | `ffuf` | 行列表 | 否 |
 | `sqlmap` | exploit | `sqlmap` | 行列表 | **是** |
 
@@ -42,6 +44,23 @@ subfinder -d <domain> -silent
 ```
 
 范围目标：`domain`。解析器：非空输出行。
+
+## `dnsx`
+
+使用 dnsx 做 DNS 记录解析，JSONL 输出。
+
+| 参数 | 类型 | 必需 | 默认值 | 校验 |
+| --- | --- | --- | --- | --- |
+| `domain` | string | 是 | — | 合法 hostname / IP；无空白；不能以 `-` 开头。 |
+| `record_types` | string | 否 | `a,aaaa,cname` | `a,aaaa,cname,mx,ns,txt,soa,srv,ptr` 的逗号分隔子集，统一小写。 |
+
+生成命令：
+
+```text
+dnsx -d <domain> -silent -json [-<record_type> ...]
+```
+
+范围目标：`domain`。解析器：JSONL 对象。
 
 ## `httpx`
 
@@ -115,6 +134,24 @@ nuclei -u <target> -jsonl -silent -nc -severity <severity> [-tags <tags>]
 
 !!! note
     `nuclei` 属于 `active` 类别。根据实际授权范围，可把 `active` 加入 `approvals.required_for`，或先使用 `--dry-run`。
+
+## `katana`
+
+使用 Katana 抓取网站并发现端点，JSONL 输出。
+
+| 参数 | 类型 | 必需 | 默认值 | 校验 |
+| --- | --- | --- | --- | --- |
+| `url` | string | 是 | — | `http://` 或 `https://` URL；host 合法；无空白/控制字符。 |
+| `depth` | int | 否 | `2` | 1–5；添加 `-d <depth>`。 |
+| `js_crawl` | bool | 否 | `false` | 添加 `-jc`。 |
+
+生成命令：
+
+```text
+katana -u <url> -silent -jsonl -d <depth> [-jc]
+```
+
+范围目标：`url`。解析器：JSONL 对象。
 
 ## `ffuf`
 

@@ -3,9 +3,11 @@ from pydantic import ValidationError
 
 from scopeplane.models import ToolCategory
 from scopeplane.tools import (
+    DnsxTool,
     FfufArgs,
     FfufTool,
     HttpxTool,
+    KatanaTool,
     NmapTool,
     NucleiTool,
     SqlmapTool,
@@ -18,15 +20,26 @@ from scopeplane.tools import (
 
 def test_default_registry_names() -> None:
     registry = build_default_registry()
-    assert registry.names() == ["ffuf", "httpx", "nmap", "nuclei", "sqlmap", "subfinder"]
+    assert registry.names() == [
+        "dnsx",
+        "ffuf",
+        "httpx",
+        "katana",
+        "nmap",
+        "nuclei",
+        "sqlmap",
+        "subfinder",
+    ]
     assert registry.get("nmap") is not None
     assert registry.get("missing") is None
 
 
 def test_tool_categories() -> None:
     assert SubfinderTool.category is ToolCategory.passive
+    assert DnsxTool.category is ToolCategory.passive
     assert HttpxTool.category is ToolCategory.active
     assert NmapTool.category is ToolCategory.active
+    assert KatanaTool.category is ToolCategory.active
     assert SqlmapTool.category is ToolCategory.exploit
 
 
@@ -39,6 +52,60 @@ def test_subfinder_command_and_validation() -> None:
         tool.validate_args({"domain": "example.com; rm -rf /"})
     with pytest.raises(ValidationError):
         tool.validate_args({"domain": "example.com", "extra": True})
+
+
+def test_dnsx_command_validation_and_parser() -> None:
+    tool = DnsxTool()
+    args = tool.validate_args({"domain": "example.com", "record_types": "A, cname"})
+    assert tool.targets(args) == ["example.com"]
+    assert tool.build_command(args) == [
+        "dnsx",
+        "-d",
+        "example.com",
+        "-silent",
+        "-json",
+        "-a",
+        "-cname",
+    ]
+    parsed = tool.parse('{"host":"api.example.com","a":["192.0.2.10"]}\nnoise\n')
+    assert parsed == [{"host": "api.example.com", "a": ["192.0.2.10"]}]
+    with pytest.raises(ValidationError):
+        tool.validate_args({"domain": "example.com", "record_types": "a,nope"})
+    with pytest.raises(ValidationError):
+        tool.validate_args({"domain": "example.com; id"})
+
+
+def test_katana_command_validation_and_parser() -> None:
+    tool = KatanaTool()
+    args = tool.validate_args({"url": "https://app.example.com", "depth": 3, "js_crawl": True})
+    assert tool.targets(args) == ["https://app.example.com"]
+    assert tool.build_command(args) == [
+        "katana",
+        "-u",
+        "https://app.example.com",
+        "-silent",
+        "-jsonl",
+        "-d",
+        "3",
+        "-jc",
+    ]
+    default_args = tool.validate_args({"url": "https://app.example.com"})
+    assert tool.build_command(default_args) == [
+        "katana",
+        "-u",
+        "https://app.example.com",
+        "-silent",
+        "-jsonl",
+        "-d",
+        "2",
+    ]
+    assert tool.parse('{"request":{"endpoint":"https://app.example.com/"}}\n') == [
+        {"request": {"endpoint": "https://app.example.com/"}}
+    ]
+    with pytest.raises(ValidationError):
+        tool.validate_args({"url": "https://app.example.com", "depth": 9})
+    with pytest.raises(ValidationError):
+        tool.validate_args({"url": "ftp://app.example.com"})
 
 
 def test_httpx_command_and_parser() -> None:

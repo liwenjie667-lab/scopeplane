@@ -36,9 +36,11 @@ ScopePlane 将 LLM 规划器与确定性的工程护栏结合在一起：模型�
 | 工具 | 类别 | 输出解析 | 默认审批 |
 | --- | --- | --- | --- |
 | `subfinder` | passive | 行列表 | 否 |
+| `dnsx` | passive | JSONL | 否 |
 | `httpx` | active | JSONL | 否 |
 | `nmap` | active | Nmap XML | 否 |
 | `nuclei` | active | JSONL | 否 |
+| `katana` | active | JSONL | 否 |
 | `ffuf` | active | 行列表 | 否 |
 | `sqlmap` | exploit | 行列表 | 是 |
 

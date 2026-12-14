@@ -150,7 +150,7 @@ Approval is skipped automatically in dry-run mode because no command executes; t
 
 | Field | Type | Default | Description |
 | --- | --- | --- | --- |
-| `enabled` | list of strings | `["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]` | Tools exposed to the planner. Other names are rejected with status `denied`. |
+| `enabled` | list of strings | `["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]` | Tools exposed to the planner. Other names are rejected with status `denied`. |
 | `command_timeout_seconds` | int (≥1) | `300` | `subprocess.run` timeout per command. |
 | `max_output_chars` | int (≥500) | `20000` | Maximum characters of stdout/stderr saved per evidence file and included in observations. |
 | `default_wordlist` | string or null | `null` | Wordlist used when an `ffuf` action omits `wordlist`. |
@@ -224,7 +224,7 @@ approvals:
   auto_approve: false
 
 tools:
-  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  enabled: ["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]
   command_timeout_seconds: 300
   max_output_chars: 20000
   default_wordlist: "wordlists/common.txt"

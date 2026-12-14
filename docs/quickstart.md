@@ -6,7 +6,7 @@ This guide takes you from zero to a first dry-run and a first real session.
 
 - Python **3.10+** (3.11 or 3.12 recommended)
 - An OpenAI-compatible LLM endpoint and API key (OpenAI, DeepSeek, a gateway, or a local Ollama/vLLM server)
-- Optional but required for real executions: the security tool binaries you enable (`subfinder`, `httpx`, `nmap`, `nuclei`, `ffuf`, `sqlmap`) on `PATH`
+- Optional but required for real executions: the security tool binaries you enable (`subfinder`, `dnsx`, `httpx`, `nmap`, `nuclei`, `katana`, `ffuf`, `sqlmap`) on `PATH`
 
 `scopeplane demo` works without an API key and without those binaries.
 
@@ -176,10 +176,12 @@ Execute this action? [y/N]:
 ScopePlane does not bundle third-party scanners. Install the binaries you plan to enable and make sure they are on `PATH`. Common installation methods:
 
 ```bash
-# Go-based tools (subfinder, httpx, nuclei, ffuf)
+# Go-based tools (subfinder, dnsx, httpx, nuclei, katana, ffuf)
 go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest
 go install github.com/projectdiscovery/httpx/cmd/httpx@latest
 go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+go install github.com/projectdiscovery/katana/cmd/katana@latest
 go install github.com/ffuf/ffuf/v2@latest
 
 # Distribution packages (names vary by distribution)

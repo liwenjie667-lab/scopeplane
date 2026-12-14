@@ -89,3 +89,18 @@ def test_invalid_scope_file_types(tmp_path: Path) -> None:
 def test_missing_config_file_raises(tmp_path: Path) -> None:
     with pytest.raises(ConfigError):
         load_settings(tmp_path / "does-not-exist.yaml")
+
+
+def test_invalid_scope_rules_are_rejected(tmp_path: Path) -> None:
+    scope_file = _write(tmp_path / "scope.yaml", 'allow:\n  - "*."\n  - "not a host"\n')
+    with pytest.raises(ConfigError) as excinfo:
+        load_scope_file(scope_file)
+    message = str(excinfo.value)
+    assert "wildcard" in message
+    assert "not a valid domain" in message
+
+
+def test_invalid_inline_scope_rules_are_rejected() -> None:
+    settings = Settings.model_validate({"scope": {"allow": ["bad rule"]}})
+    with pytest.raises(ConfigError):
+        resolve_scope(settings)

@@ -9,7 +9,7 @@ import yaml
 from pydantic import Field, ValidationError
 
 from .models import StrictModel
-from .scope import Scope
+from .scope import Scope, find_rule_problems
 
 
 class ConfigError(ValueError):
@@ -49,7 +49,16 @@ class ApprovalSettings(StrictModel):
 
 class ToolsSettings(StrictModel):
     enabled: list[str] = Field(
-        default_factory=lambda: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+        default_factory=lambda: [
+            "subfinder",
+            "dnsx",
+            "httpx",
+            "nmap",
+            "nuclei",
+            "katana",
+            "ffuf",
+            "sqlmap",
+        ]
     )
     command_timeout_seconds: int = Field(default=300, ge=1)
     max_output_chars: int = Field(default=20000, ge=500)
@@ -108,6 +117,12 @@ def _require_string_list(value: Any, field_name: str, source: Path) -> list[str]
     return value
 
 
+def _ensure_valid_scope_rules(allow: list[str], deny: list[str], source: str) -> None:
+    problems = find_rule_problems(allow, deny)
+    if problems:
+        raise ConfigError(f"{source}: " + "; ".join(problems))
+
+
 def load_scope_file(path: str | Path) -> Scope:
     """Load a scope YAML file with ``allow`` and optional ``deny`` lists."""
 
@@ -122,6 +137,7 @@ def load_scope_file(path: str | Path) -> Scope:
         raise ConfigError(f"Scope file root must be a mapping: {scope_path}")
     allow = _require_string_list(raw.get("allow"), "allow", scope_path)
     deny = _require_string_list(raw.get("deny"), "deny", scope_path)
+    _ensure_valid_scope_rules(allow, deny, f"Scope file {scope_path}")
     return Scope(allow=allow, deny=deny)
 
 
@@ -135,6 +151,7 @@ def resolve_scope(
     if scope_path is not None:
         return load_scope_file(scope_path)
     if settings.scope.allow or settings.scope.deny:
+        _ensure_valid_scope_rules(settings.scope.allow, settings.scope.deny, "scope settings")
         return Scope(allow=settings.scope.allow, deny=settings.scope.deny)
     if settings.engagement.scope_file:
         base = Path(config_dir) if config_dir is not None else Path.cwd()

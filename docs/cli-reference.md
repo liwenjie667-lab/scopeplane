@@ -62,6 +62,21 @@ scopeplane tools list [--config PATH]
 
 Columns: Tool, Category, Binary, Installed, Enabled, Description. Without `--config`, default settings are used for the Enabled column.
 
+## `scopeplane sessions list`
+
+List stored sessions, newest first by update time.
+
+```bash
+scopeplane sessions list [--runs-dir runs] [--json]
+```
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `--runs-dir` | `runs` | Directory containing session subdirectories. |
+| `--json` | false | Print a JSON array instead of a table. |
+
+Columns: Session, Name, Status, Steps, Findings, Dry run, Updated. Unreadable session directories are skipped.
+
 ## `scopeplane validate-scope`
 
 Check one target against a scope file.
@@ -85,7 +100,7 @@ scopeplane validate-scope https://admin.example.com --scope scope.yaml
 # DENY https://admin.example.com — target matches deny rule 'admin.example.com'
 ```
 
-Exit code: `0` when allowed, `1` when denied, `1` on scope-file errors.
+Exit code: `0` when allowed, `1` when denied, `1` on scope-file errors. Malformed scope rules (for example invalid wildcards like `*.`, invalid CIDRs, or whitespace in a rule) are rejected at load time with a descriptive error.
 
 ## `scopeplane run`
 

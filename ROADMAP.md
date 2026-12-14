@@ -18,8 +18,10 @@ community feedback. Items are not commitments to specific release dates.
 
 ## v0.2.0 — Tool breadth and operator experience
 
-- [ ] Additional adapters: `dnsx`, `katana`, `whatweb`, `naabu`, `testssl` (subject to strict schemas)
-- [ ] Session listing and diffing (`scopeplane sessions list`, report comparisons)
+- [x] `dnsx` and `katana` adapters (strict schemas and JSONL parsers)
+- [ ] Additional adapters: `whatweb`, `naabu`, `testssl` (subject to strict schemas)
+- [x] Session listing (`scopeplane sessions list`)
+- [ ] Session diffing and report comparisons
 - [ ] Rich HTML report template and SARIF/JSON export for findings
 - [ ] Configurable per-tool limits and approval rules in a dedicated policy section
 - [ ] Optional wordlist resolution checks and bundled small wordlists

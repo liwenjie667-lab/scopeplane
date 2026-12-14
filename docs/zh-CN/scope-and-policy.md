@@ -64,8 +64,8 @@ ScopePlane 的核心原则：**模型负责提案，确定性代码决定是否�
 
 | 类别 | 示例 | 默认是否审批 |
 | --- | --- | --- |
-| `passive` | `subfinder` | 否 |
-| `active` | `httpx`、`nmap`、`nuclei`、`ffuf` | 否 |
+| `passive` | `subfinder`、`dnsx` | 否 |
+| `active` | `httpx`、`nmap`、`nuclei`、`katana`、`ffuf` | 否 |
 | `intrusive` | （内置工具暂无） | 是 |
 | `exploit` | `sqlmap` | 是 |
 

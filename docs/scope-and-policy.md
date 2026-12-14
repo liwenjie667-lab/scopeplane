@@ -66,8 +66,8 @@ Tools are classified into four categories:
 
 | Category | Examples | Default approval |
 | --- | --- | --- |
-| `passive` | `subfinder` | not required |
-| `active` | `httpx`, `nmap`, `nuclei`, `ffuf` | not required |
+| `passive` | `subfinder`, `dnsx` | not required |
+| `active` | `httpx`, `nmap`, `nuclei`, `katana`, `ffuf` | not required |
 | `intrusive` | (none among built-ins) | required |
 | `exploit` | `sqlmap` | required |
 

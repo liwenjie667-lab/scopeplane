@@ -41,6 +41,8 @@ app = typer.Typer(
 )
 tools_app = typer.Typer(help="Inspect built-in tools.", no_args_is_help=True)
 app.add_typer(tools_app, name="tools")
+sessions_app = typer.Typer(help="Inspect stored sessions.", no_args_is_help=True)
+app.add_typer(sessions_app, name="sessions")
 console = Console()
 
 DEFAULT_CONFIG_TEMPLATE = """# ScopePlane configuration
@@ -72,7 +74,7 @@ approvals:
   auto_approve: false
 
 tools:
-  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  enabled: ["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]
   command_timeout_seconds: 300
   max_output_chars: 20000
   default_wordlist: null
@@ -284,6 +286,57 @@ def tools_list(
             installed,
             enabled,
             tool.description,
+        )
+    console.print(table)
+
+
+@sessions_app.command("list")
+def sessions_list(
+    runs_dir: Path = typer.Option(
+        Path("runs"), "--runs-dir", help="Directory containing sessions."
+    ),
+    as_json: bool = typer.Option(False, "--json", help="Print session metadata as JSON."),
+) -> None:
+    """List stored sessions, newest first."""
+
+    store = SessionStore(runs_dir)
+    states = store.list_sessions()
+    if as_json:
+        payload = [
+            {
+                "session_id": state.session_id,
+                "name": state.name,
+                "status": state.status,
+                "dry_run": state.dry_run,
+                "steps_used": state.steps_used,
+                "max_steps": state.max_steps,
+                "findings": len(state.findings),
+                "updated_at": state.updated_at,
+            }
+            for state in states
+        ]
+        typer.echo(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+    if not states:
+        console.print(f"[yellow]No sessions found in[/yellow] {runs_dir}")
+        return
+    table = Table(title="Stored sessions")
+    table.add_column("Session")
+    table.add_column("Name")
+    table.add_column("Status")
+    table.add_column("Steps")
+    table.add_column("Findings")
+    table.add_column("Dry run")
+    table.add_column("Updated")
+    for state in states:
+        table.add_row(
+            state.session_id,
+            state.name,
+            state.status,
+            f"{state.steps_used}/{state.max_steps}",
+            str(len(state.findings)),
+            "yes" if state.dry_run else "no",
+            state.updated_at,
         )
     console.print(table)
 

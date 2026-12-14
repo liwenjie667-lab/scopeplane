@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `dnsx` (passive) and `katana` (active) tool adapters with strict Pydantic argument models, command builders, and JSONL parsers; both are enabled by default.
+- `scopeplane sessions list` command (with `--json`) that lists stored sessions newest-first.
+- Scope-rule validation: malformed allow/deny rules (invalid wildcards, invalid CIDRs, whitespace, or a leading `-`) are rejected at load time with a descriptive error.
+
 ### Changed
 
 - Added maintainer contact channels (Telegram, X/Twitter, Douyin) to README, documentation index, and package metadata.

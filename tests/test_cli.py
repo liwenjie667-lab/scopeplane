@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -74,6 +75,29 @@ def test_demo_generates_dry_run_report(tmp_path: Path) -> None:
     content = reports[0].read_text(encoding="utf-8")
     assert "Dry-run demo completed" in content
     assert "subfinder" in content
+
+
+def test_sessions_list_reports_stored_sessions(tmp_path: Path) -> None:
+    runs = tmp_path / "runs"
+    runner.invoke(app, ["demo", "--runs-dir", str(runs)])
+
+    listed = runner.invoke(app, ["sessions", "list", "--runs-dir", str(runs)])
+    assert listed.exit_code == 0
+    assert "demo" in listed.output
+    assert "completed" in listed.output
+
+    as_json = runner.invoke(app, ["sessions", "list", "--runs-dir", str(runs), "--json"])
+    assert as_json.exit_code == 0
+    payload = json.loads(as_json.output)
+    assert len(payload) == 1
+    assert payload[0]["status"] == "completed"
+    assert payload[0]["findings"] == 0
+
+
+def test_sessions_list_handles_empty_runs_dir(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["sessions", "list", "--runs-dir", str(tmp_path / "missing")])
+    assert result.exit_code == 0
+    assert "No sessions found" in result.output
 
 
 def test_run_and_report_with_mock_config(tmp_path: Path) -> None:

@@ -150,7 +150,7 @@ dry-run 模式下不执行命令，因此跳过审批提示，但转录中仍记
 
 | 字段 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `enabled` | string 列表 | `["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]` | 暴露给规划器的工具；其他名称会被记为 `denied`。 |
+| `enabled` | string 列表 | `["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]` | 暴露给规划器的工具；其他名称会被记为 `denied`。 |
 | `command_timeout_seconds` | int（≥1） | `300` | 单条命令的 `subprocess.run` 超时。 |
 | `max_output_chars` | int（≥500） | `20000` | 每个证据文件保存、以及观测中使用的 stdout/stderr 最大字符数。 |
 | `default_wordlist` | string 或 null | `null` | `ffuf` 动作省略 `wordlist` 时注入的默认字典路径。 |
@@ -224,7 +224,7 @@ approvals:
   auto_approve: false
 
 tools:
-  enabled: ["subfinder", "httpx", "nmap", "nuclei", "ffuf", "sqlmap"]
+  enabled: ["subfinder", "dnsx", "httpx", "nmap", "nuclei", "katana", "ffuf", "sqlmap"]
   command_timeout_seconds: 300
   max_output_chars: 20000
   default_wordlist: "wordlists/common.txt"

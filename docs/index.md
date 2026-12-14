@@ -36,9 +36,11 @@ ScopePlane combines an LLM planner with deterministic engineering guardrails. Th
 | Tool | Category | Output parsing | Approval by default |
 | --- | --- | --- | --- |
 | `subfinder` | passive | line list | no |
+| `dnsx` | passive | JSONL | no |
 | `httpx` | active | JSONL | no |
 | `nmap` | active | Nmap XML | no |
 | `nuclei` | active | JSONL | no |
+| `katana` | active | JSONL | no |
 | `ffuf` | active | line list | no |
 | `sqlmap` | exploit | line list | yes |
 
